@@ -188,6 +188,7 @@ footer .by { display: block; width: 120px; height: auto; margin-bottom: 12px; } 
       <span class="chip">테마 <b>LIGHT (기본) · DARK</b></span>
       <span class="chip">비교 <b>CONFIG에 정한 대회 대비 증감</b></span>
       <span class="chip">채널 <b>6개</b> (글로벌 2개 포함)</span>
+      <span class="chip">팔로워 수 <b>매주 월요일 자동 수집</b></span>
     </div>
     <div class="marks" aria-label="채널 로고">
       <img src="logo/chzzk.png" alt="CHZZK"><img src="logo/youtube.png" alt="YouTube"><img src="logo/soop.png" alt="SOOP"><img src="logo/twitch.png" alt="Twitch">
@@ -205,6 +206,44 @@ footer .by { display: block; width: 120px; height: auto; margin-bottom: 12px; } 
       <div class="step"><span class="no mono">03</span><h3>작성 현황 점검</h3><p>IN_SUMMARY에 핵심 메시지 3개를 쓰고 작성 현황 점검을 실행하면 HOME에 누락 항목과 글자 수 초과가 표시됩니다.</p><span class="who">종합 담당자</span></div>
       <div class="step"><span class="no mono">04</span><h3>리포트 생성</h3><p>CONFIG의 THEME(기본 LIGHT)에 맞는 Google Slides가 만들어지고 HOME에 링크가 남습니다. 모든 요소가 기본 도형이라 생성 후에도 바로 고칠 수 있습니다.</p><span class="who">종합 담당자</span></div>
     </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-weekly">
+    <div class="sec-head">
+      <h2 id="h-weekly">매주 월요일 자동 수집</h2>
+      <p>매주 월요일 오전 9시대에 플랫폼이 공개하는 팔로워 · 구독자 수를 받아 허브의 AUTO_WEEKLY 탭에 날짜별로 한 줄씩 쌓습니다. 이어서 월별 기록(MONTHLY)과 OVERVIEW 추이가 갱신되고, 다음에 만드는 리포트의 팔로워 추이에 새 수치가 들어갑니다. 이미 만든 슬라이드는 바뀌지 않습니다.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>플랫폼</th><th>받는 수치</th><th>값의 정확도</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">CHZZK · CHZZK Global</span></td><td class="what">팔로워</td><td class="what">플랫폼에 표시되는 정확한 값</td></tr>
+          <tr><td><span class="mono">SOOP</span></td><td class="what">애청자 · 총 조회수</td><td class="what">정확한 값</td></tr>
+          <tr><td><span class="mono">YouTube · YouTube Global</span></td><td class="what">구독자 · 총 조회수</td><td class="what">구독자 수는 앞 세 자리만 공개됩니다(예: 1,234,567명이면 1,230,000)</td></tr>
+          <tr><td><span class="mono">Twitch</span></td><td class="what">팔로워</td><td class="what">채널 페이지에 표시되는 값</td></tr>
+          <tr><td><span class="mono">X</span></td><td class="what">팔로워 · 게시물 수</td><td class="what">공개 프로필 값. 리포트에는 넣지 않고 허브에만 기록합니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="updates">
+      <article class="upd">
+        <h3>원본 값 우선</h3>
+        <p>같은 주에 원본 FOLLOWER 탭에도 값이 있으면 원본 값을 씁니다. AUTO_WEEKLY 탭은 원본 동기화 때 지워지지 않습니다.</p>
+      </article>
+      <article class="upd">
+        <h3>실패한 플랫폼</h3>
+        <p>한 플랫폼이 응답하지 않으면 그 칸만 비우고 상태 열에 이유를 적습니다. 나머지 플랫폼은 그대로 받습니다.</p>
+      </article>
+      <article class="upd">
+        <h3>다른 채널 값 막기</h3>
+        <p>어떤 열에 처음 들어가는 값이 원본의 마지막 값과 30% 넘게 다르면 채널 ID가 잘못된 것으로 보고 비워 둡니다. 그다음부터는 크게 늘어도 기록하고 상태 열에 '큰 변동'으로 표시합니다.</p>
+      </article>
+      <article class="upd">
+        <h3>켜고 끄기</h3>
+        <p>LCK 리포트 메뉴의 주간 자동 수집 (월요일)에서 켜기 · 끄기 · 지금 한 번 수집을 고릅니다. 채널 ID는 CONFIG의 <span class="mono">AUTO_*</span> 칸에서 바꿀 수 있습니다.</p>
+      </article>
+    </div>
+    <p class="note">CHZZK · SOOP · Twitch · X 수치는 공식 문서가 없는 공개 경로로 받습니다. 플랫폼이 주소를 바꾸면 그 플랫폼만 실패로 표시됩니다.</p>
   </section>
 
   <section class="sec" aria-labelledby="h-feat">
@@ -457,6 +496,7 @@ footer .by { display: block; width: 120px; height: auto; margin-bottom: 12px; } 
           <tr><td><span class="mono">IN_CHZZK_GLOBAL · IN_YOUTUBE_GLOBAL</span></td><td class="who">채널 담당자</td><td class="what">위와 같음 (글로벌 채널)</td></tr>
           <tr><td><span class="mono">IN_SOOP · IN_TWITCH</span></td><td class="who">채널 담당자</td><td class="what">원본에 없어 직접 입력하는 지표(최고 동시시청자, 평균 시청자, 수익 등)와 코멘트</td></tr>
           <tr><td><span class="mono">MONTHLY</span></td><td class="who">자동</td><td class="what">2026년부터 월별로 쌓은 기록입니다. 원본에 값이 없어도 기존 기록은 지워지지 않습니다</td></tr>
+          <tr><td><span class="mono">AUTO_WEEKLY</span></td><td class="who">자동 (매주 월요일)</td><td class="what">플랫폼 공개 팔로워 · 구독자 수를 날짜별로 쌓은 기록입니다. 원본 동기화 때 지워지지 않습니다</td></tr>
           <tr><td><span class="mono">ARCHIVE</span></td><td class="who">자동</td><td class="what">대회별 기록입니다. 원본에 비교 대회 데이터가 없으면 여기서 가져옵니다</td></tr>
         </tbody>
       </table>
