@@ -1,0 +1,558 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>LCK 채널 리포트 시스템 소개</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Martian+Mono:wght@400;600&family=Bebas+Neue&display=swap">
+<style>
+/* 레이아웃: LCK 중계 그래픽의 파랑 — 리포트 LIGHT(기본)와 같은 토큰. 어두운 화면에서는 리포트 DARK 값 */
+:root {
+  color-scheme: light;
+  --bg: #F4F5F7; --surface: #FFFFFF; --raised: #E4ECF9;
+  --line: #D8E0EB; --line-on: #E1E8F3;
+  --text: #000E29; --soft: #27334A; --text2: #46526B; --text3: #56617A;
+  --accent: #2929FD; --bar: #BCD7F7; --up: #C8102E; --down: #2929FD;
+  --chzzk: #62C46F; --youtube: #EC133E; --soop: #2F6FEB; --twitch: #9146FF;
+  --scrim: rgba(244, 245, 247, 0.97);
+  /* 그라데이션 패널 (두 테마 공통) */
+  --panel: #000E29; --on-panel: #FFFFFF; --on-panel2: #BCD7F7; --on-panel3: #8EA6CF; --on-panel-chip: rgba(255, 255, 255, 0.09);
+  --font: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --mono: 'Martian Mono', ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  --display: 'Bebas Neue', 'Oswald', Impact, 'Arial Narrow', sans-serif;
+  --r: 8px;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0D14; --surface: #11141C; --raised: #1A1E28;
+  --line: #1E212A; --line-on: #262A34;
+  --text: #EEF0F5; --soft: #C9CED9; --text2: #A3A9B8; --text3: #7A8296;
+  --accent: #EEF0F5; --bar: #2B303C; --up: #FF6B7A; --down: #7C9BFF;
+  --chzzk: #62C46F; --youtube: #EC133E; --soop: #4F8BFF; --twitch: #9146FF;
+  --scrim: rgba(5, 6, 10, 0.94);
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); font-family: var(--font); font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 32px 80px; display: grid; gap: 72px; }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 600; }
+p { margin: 0; }
+.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; letter-spacing: 0.02em; }
+.disp { font-family: var(--display); font-weight: 400; letter-spacing: 0.01em; line-height: 1; }
+.refs { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.refs li { background: var(--raised); color: var(--text2); border-radius: 6px; padding: 3px 8px; font-size: 12px; }
+a { color: var(--soft); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+/* 머리: 리포트 표지와 같은 그라데이션 패널 */
+.hero { background: var(--panel) url("img/hero.jpg") right center / cover no-repeat; color: var(--on-panel); border-radius: 10px; padding: 48px 40px 40px; display: grid; gap: 20px; }
+.eyebrow { display: flex; flex-wrap: wrap; gap: 8px 16px; color: var(--on-panel3); font-size: 12px; }
+.hero h1 { font-size: clamp(30px, 5vw, 46px); line-height: 1.15; letter-spacing: -0.01em; }
+.lede { color: var(--on-panel2); font-size: 17px; max-width: 58ch; }
+.meta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { background: var(--on-panel-chip); border-radius: 8px; padding: 6px 12px; font-size: 13px; color: var(--on-panel2); }
+.chip b { color: var(--on-panel); font-weight: 600; }
+.marks { display: flex; gap: 14px; align-items: center; }
+.marks img { height: 18px; width: auto; display: block; }
+
+/* 섹션 머리 */
+.sec { display: grid; gap: 24px; }
+.sec-head { display: grid; gap: 6px; }
+.sec-head h2 { font-size: 24px; }
+.sec-head p { color: var(--text2); max-width: 70ch; }
+.sub-h { font-size: 13px; color: var(--text3); font-weight: 400; }
+.up { color: var(--up); font-weight: 600; } .down { color: var(--down); font-weight: 600; }
+
+/* 주요 기능 */
+.feature { background: var(--surface); border-radius: var(--r); padding: 24px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 24px; align-items: center; }
+.feature .txt { display: grid; gap: 10px; align-content: start; min-width: 0; }
+.feature h3 { font-size: 20px; }
+.feature p { color: var(--text2); font-size: 14px; }
+.feature .ba { display: grid; gap: 4px; font-size: 13px; color: var(--text3); }
+.feature .ba b { color: var(--soft); font-weight: 600; }
+.pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; }
+.pair figure { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.pair img { width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; display: block; border-radius: 6px; outline: 1px solid var(--line-on); outline-offset: -1px; }
+.pair figcaption { font-size: 12px; color: var(--text3); }
+.pair figcaption b { color: var(--text); font-weight: 600; }
+.updates { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 12px; }
+.upd { background: var(--surface); border-radius: var(--r); padding: 20px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.upd h3 { font-size: 16px; }
+.upd p { color: var(--text2); font-size: 14px; }
+.upd .ba { display: grid; gap: 4px; margin-top: 4px; font-size: 13px; color: var(--text3); }
+.upd .ba span b { color: var(--soft); font-weight: 600; }
+
+/* 흐름 */
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 24px; }
+.step { background: var(--surface); border-radius: var(--r); padding: 20px 16px; display: grid; gap: 10px; align-content: start; position: relative; }
+.step .no { color: var(--accent); font-size: 12px; }
+.step h3 { font-size: 16px; }
+.step p { color: var(--text2); font-size: 14px; }
+.step .who { font-size: 12px; color: var(--text3); }
+/* 카드 사이 24px 한가운데, 번호(01) 줄 높이에 놓는 작은 화살표 */
+.step:not(:last-child)::after { content: ""; position: absolute; right: -16px; top: 26px; width: 7px; height: 7px; border-top: 1.5px solid var(--text3); border-right: 1.5px solid var(--text3); transform: rotate(45deg); }
+
+/* 갤러리 */
+.gal-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
+.seg { display: inline-flex; background: var(--surface); border-radius: 10px; padding: 3px; gap: 2px; }
+.seg button { background: none; border: 0; color: var(--text2); font: inherit; font-size: 13px; padding: 6px 14px; border-radius: 8px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--raised); color: var(--text); font-weight: 600; }
+.seg-label { font-size: 13px; color: var(--text3); }
+.group { display: grid; gap: 14px; }
+.group h3 { font-size: 15px; color: var(--text2); font-weight: 600; display: flex; gap: 10px; align-items: baseline; }
+.group h3 .mono { font-size: 11px; color: var(--text3); font-weight: 400; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.thumb { display: grid; gap: 8px; background: none; border: 0; padding: 0; text-align: left; color: inherit; font: inherit; cursor: zoom-in; min-width: 0; }
+.thumb img { width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 4px; display: block; background: var(--surface); outline: 1px solid var(--line-on); outline-offset: -1px; transition: transform .18s ease, outline-color .18s ease; }
+.thumb:hover img { transform: translateY(-2px); outline-color: var(--text3); }
+.thumb .cap { display: flex; gap: 10px; align-items: baseline; font-size: 13px; color: var(--soft); min-width: 0; }
+.thumb .cap .mono { color: var(--text3); font-size: 11px; flex: none; }
+.note { color: var(--text3); font-size: 13px; }
+
+/* 디자인 시스템 */
+.ds { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+.panel { background: var(--surface); border-radius: var(--r); padding: 24px; display: grid; gap: 16px; align-content: start; min-width: 0; }
+.panel h3 { font-size: 16px; }
+.swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 10px; }
+.sw { display: grid; gap: 6px; font-size: 12px; color: var(--text2); }
+.sw i { display: block; height: 36px; border-radius: 4px; outline: 1px solid var(--line-on); outline-offset: -1px; }
+.sw .mono { font-size: 10px; color: var(--text3); }
+.scale { display: grid; gap: 2px; }
+.row { display: grid; grid-template-columns: 52px 112px minmax(0, 1fr); gap: 12px; align-items: baseline; padding: 6px 0; border-top: 1px solid var(--line-on); }
+.row:first-child { border-top: 0; }
+.row .mono { font-size: 11px; color: var(--text3); }
+.row .role { font-size: 12px; color: var(--text2); }
+.row .spec { color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.symbols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.sym { background: var(--raised); border-radius: 6px; padding: 16px 12px; display: grid; gap: 10px; justify-items: center; text-align: center; font-size: 12px; color: var(--text2); }
+.sym img { height: 26px; width: auto; max-width: 48px; object-fit: contain; display: block; }
+.rules { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.rules li { display: grid; gap: 2px; padding-top: 12px; border-top: 1px solid var(--line-on); }
+.rules li:first-child { border-top: 0; padding-top: 0; }
+.rules b { font-weight: 600; font-size: 14px; }
+.rules span { color: var(--text2); font-size: 14px; }
+
+/* 허브 탭 */
+.table-wrap { overflow-x: auto; background: var(--surface); border-radius: var(--r); }
+table { width: 100%; border-collapse: collapse; font-size: 14px; min-width: 560px; }
+th, td { text-align: left; padding: 12px 20px; border-top: 1px solid var(--line-on); vertical-align: top; }
+thead th { border-top: 0; color: var(--text3); font-weight: 400; font-size: 12px; }
+td:first-child { white-space: nowrap; }
+td .mono { font-size: 12px; color: var(--text); }
+td.who { color: var(--text2); white-space: nowrap; }
+td.what { color: var(--soft); }
+
+footer { color: var(--text3); font-size: 12px; display: grid; gap: 4px; }
+footer .by { display: block; width: 120px; height: auto; margin-bottom: 12px; }   /* 진저테일 가로형 최소 120px */
+
+/* 라이트박스 */
+.lb { position: fixed; inset: 0; z-index: 50; background: var(--scrim); display: grid; grid-template-rows: auto minmax(0, 1fr) auto; padding: calc(12px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); gap: 12px; }
+.lb-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; color: var(--soft); font-size: 14px; min-width: 0; }
+.lb-top .mono { color: var(--text3); font-size: 12px; margin-right: 10px; }
+.lb-stage { display: grid; place-items: center; min-height: 0; }
+.lb-stage img { max-width: 100%; max-height: 100%; width: auto; height: auto; border-radius: 6px; display: block; outline: 1px solid var(--line-on); outline-offset: -1px; }
+.lb-nav { display: flex; justify-content: center; gap: 8px; }
+.btn { background: var(--raised); color: var(--text); border: 0; border-radius: 8px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.btn:hover { background: var(--line-on); }
+
+@media (max-width: 860px) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .step:not(:last-child)::after { display: none; }
+  .ds { grid-template-columns: minmax(0, 1fr); }
+  .feature { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 480px) {
+  .flow { grid-template-columns: minmax(0, 1fr); }
+  .symbols { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .row { grid-template-columns: 44px 92px minmax(0, 1fr); gap: 8px; }
+  .wrap { gap: 56px; padding-block: 16px 64px; }
+  .hero { padding: 28px 20px 24px; border-radius: 8px; }
+  .feature { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .thumb img { transition: none; } .thumb:hover img { transform: none; } }
+.ex { display: grid; gap: 10px; background: var(--raised); border-radius: var(--r); padding: 16px 18px; }
+.ex p { font-size: 14px; color: var(--soft); }
+.ex b { font-weight: 700; color: var(--text); }
+.ex b.upc { color: var(--up); }
+.ex b.dn { color: var(--down); }
+.ex.fix p { color: var(--text); }
+.ex.fix s { color: var(--text3); }
+</style>
+
+<div class="wrap">
+  <header class="hero">
+    <div class="eyebrow"><span class="mono">LCK Report Hub → Google Slides</span></div>
+    <h1>LCK 채널 리포트 시스템</h1>
+    <p class="lede">채널 담당자가 허브에서 맡은 채널 탭을 채우고 종합 담당자가 메뉴를 실행하면 대회 성과 리포트가 Google Slides로 만들어집니다. 숫자와 차트는 원본 데이터에서 계산하고, 초안 문구도 그 값으로 자동 작성합니다.</p>
+    <div class="meta">
+      <span class="chip">허브 <b>Google Sheets + Apps Script</b></span>
+      <span class="chip">출력 <b>Google Slides</b> (샘플 기준 30장)</span>
+      <span class="chip">테마 <b>LIGHT (기본) · DARK</b></span>
+      <span class="chip">비교 <b>CONFIG에 정한 대회 대비 증감</b></span>
+      <span class="chip">채널 <b>6개</b> (글로벌 2개 포함)</span>
+    </div>
+    <div class="marks" aria-label="채널 로고">
+      <img src="logo/chzzk.png" alt="CHZZK"><img src="logo/youtube.png" alt="YouTube"><img src="logo/soop.png" alt="SOOP"><img src="logo/twitch.png" alt="Twitch">
+    </div>
+  </header>
+
+  <section class="sec" aria-labelledby="h-flow">
+    <div class="sec-head">
+      <h2 id="h-flow">대회마다 하는 일</h2>
+      <p>허브 상단 <b>LCK 리포트</b> 메뉴의 순서와 같습니다.</p>
+    </div>
+    <div class="flow">
+      <div class="step"><span class="no mono">01</span><h3>원본 데이터 동기화</h3><p>Contents &amp; Channel Data에서 LEAGUE와 기간으로 걸러 KPI · TOP 3 · 차트 데이터를 계산합니다. 월별 기록(MONTHLY)도 함께 갱신됩니다.</p><span class="who">종합 담당자</span></div>
+      <div class="step"><span class="no mono">02</span><h3>채널 탭 작성</h3><p>맡은 IN_ 탭(예: IN_CHZZK)에서 자동 값을 확인하고, 셀 메모의 자동 초안을 참고해 인사이트와 개선 포인트를 쓴 뒤 상태를 '작성 완료'로 바꿉니다.</p><span class="who">채널 담당자 A~D</span></div>
+      <div class="step"><span class="no mono">03</span><h3>작성 현황 점검</h3><p>IN_SUMMARY에 핵심 메시지 3개를 쓰고 작성 현황 점검을 실행하면 HOME에 누락 항목과 글자 수 초과가 표시됩니다.</p><span class="who">종합 담당자</span></div>
+      <div class="step"><span class="no mono">04</span><h3>리포트 생성</h3><p>CONFIG의 THEME(기본 LIGHT)에 맞는 Google Slides가 만들어지고 HOME에 링크가 남습니다. 모든 요소가 기본 도형이라 생성 후에도 바로 고칠 수 있습니다.</p><span class="who">종합 담당자</span></div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-feat">
+    <div class="sec-head">
+      <h2 id="h-feat">주요 기능</h2>
+      <p>모든 리포트가 같은 모양과 같은 말투로 나오도록 생성 코드에 넣어 둔 기능입니다. 이미지 두 장은 같은 슬라이드에 기준을 적용하기 전과 후입니다.</p>
+    </div>
+    <article class="feature">
+      <div class="txt">
+        <span class="sub-h">채널 개요 표</span>
+        <h3>팔로워 · LIVE · 콘텐츠로 나눈 채널 개요 표</h3>
+        <p>지표를 팔로워, LIVE, 콘텐츠 묶음으로 나누고 묶음마다 구분 라벨을 답니다. 라벨은 열 머리글과 구별되게 파란 굵은 글씨로 쓰고, 같은 묶음 안의 행 간격은 좁게, 묶음 사이는 넓게 둡니다. 표 전체 높이는 그대로라 한 표에 들어가는 행 수는 줄지 않습니다.</p>
+        <div class="ba">
+          <span>구분 라벨 <b>파랑 굵게 <span class="mono">#2929FD</span></b> (DARK <span class="mono">#7C9BFF</span>)</span>
+          <span>행 높이 <b>18pt</b> · 라벨과 첫 행 사이 <b>16pt</b> · 묶음 사이 <b>14pt</b></span>
+        </div>
+      </div>
+      <div class="pair">
+        <figure><img src="img/before/t07_v14.jpg" alt="구분 라벨이 회색이고 묶음 사이 여백이 없는 CHZZK 채널 개요 표" width="720" height="405" loading="lazy"><figcaption>적용 전 · 회색 라벨, 같은 간격</figcaption></figure>
+        <figure><img src="img/feat/t07.jpg" alt="파란 구분 라벨과 묶음 사이 여백이 있는 CHZZK 채널 개요 표" width="720" height="405" loading="lazy"><figcaption><b>적용 후 · 파란 라벨, 묶음 사이 여백</b></figcaption></figure>
+      </div>
+    </article>
+    <article class="feature">
+      <div class="txt">
+        <span class="sub-h">색 · 증감</span>
+        <h3>주식 시세처럼 빨강 · 파랑으로 표시하는 증감</h3>
+        <p>증가한 수치는 빨강, 감소한 수치는 파랑입니다. 표의 증감 열, 팔로워 순증, 리드 문장 속 '…% 증가 · 감소', 개선 제안의 핵심 수치까지 같은 규칙을 씁니다. 빨강과 파랑은 방향에만 쓰기 때문에 방향이 없는 수치는 네이비 Bold로 씁니다. 차트 막대 색은 CHZZK가 치지직 3D 로고의 부드러운 그린이고, YouTube는 원색에서 채도만 조금 낮춘 빨강입니다.</p>
+        <div class="ba">
+          <span>증가 <span class="up">▲ 120%</span> · 감소 <span class="down">▼ 15%</span> · 순증 <span class="up">+12,345</span> <span class="down">-1,234</span></span>
+          <span>CHZZK <span class="mono">#62C46F</span> · YouTube <span class="mono">#EC133E</span> (원색 #FF0033의 채도 85%)</span>
+        </div>
+      </div>
+      <div class="pair">
+        <figure><img src="img/before/t20_v5.jpg" alt="진한 초록 CHZZK 막대와 검정 · 회색 증감의 AMA 비교" width="720" height="405" loading="lazy"><figcaption>적용 전 · 진한 초록 막대, 무채색 증감</figcaption></figure>
+        <figure><img src="img/feat/t20.jpg" alt="부드러운 그린 CHZZK 막대와 빨강 · 파랑 증감의 AMA 비교" width="720" height="405" loading="lazy"><figcaption><b>적용 후 · 부드러운 그린, 빨강 · 파랑 증감</b></figcaption></figure>
+      </div>
+    </article>
+    <article class="feature">
+      <div class="txt">
+        <span class="sub-h">개선 제안</span>
+        <h3>부족한 점과 제안을 나란히 놓는 개선 제안</h3>
+        <p>왼쪽 흰 카드에는 부족한 점을 핵심 수치와 근거로 적고, 오른쪽 카드에는 제안을 번호 붙인 실행 항목으로 적습니다. 실행 항목 아래 예시 칸에는 예시 문구나 예시 이미지를 넣을 수 있습니다. 제목에는 무엇을 할지를 한 줄로 씁니다.</p>
+        <div class="ba">
+          <span>핵심 수치 <b>30.0% → 20.0%</b>: 이전 값은 작은 회색, 이번 값은 크게 (줄면 파랑, 늘면 빨강)</span>
+          <span>제안은 <b>실행 항목마다 한 줄</b>, 최대 3개</span>
+          <span><b>'예시:'</b>로 시작하는 줄과 예시 이미지는 예시 칸에 표시</span>
+        </div>
+      </div>
+      <div class="pair">
+        <figure><img src="img/before/t23_v4.jpg" alt="위에 현황 · 근거와 핵심 수치, 아래에 제안 문단이 있는 개선 제안 슬라이드" width="720" height="405" loading="lazy"><figcaption>적용 전 · 현황 · 근거 위, 제안 문단 아래</figcaption></figure>
+        <figure><img src="img/feat/t23.jpg" alt="왼쪽 부족한 점 카드, 오른쪽 제안 카드와 예시 이미지가 있는 개선 제안 슬라이드" width="720" height="405" loading="lazy"><figcaption><b>적용 후 · 부족한 점 → 제안, 예시 이미지</b></figcaption></figure>
+      </div>
+    </article>
+    <span class="sub-h">슬라이드 구성</span>
+    <div class="updates">
+      <article class="upd">
+        <h3>네이비 상단바</h3>
+        <p>본문 슬라이드 맨 위에 중계 화면의 HUD처럼 전체 폭 24pt 네이비 띠를 둡니다. 흰 LCK 심볼, 리포트명 · 대회명, 현재 섹션, 페이지 번호를 넣고, 표지 · 간지 · 마무리에는 넣지 않습니다.</p>
+      </article>
+      <article class="upd">
+        <h3>영문 제목과 큰 수치</h3>
+        <p>슬라이드 제목은 Bebas Neue 영문 대문자 30pt에 한글 부제 13pt를 붙입니다(예: <span class="disp" style="font-size:16px">KEY SUMMARY</span> 핵심 요약). 카드 수치는 Bebas Neue 28pt, 대표 수치는 40pt이고, 값에 한글이 섞이면('24.5만 명') Noto Sans KR로 바뀝니다.</p>
+      </article>
+      <article class="upd">
+        <h3>간지</h3>
+        <p>간지(섹션을 나누는 슬라이드)는 큰 번호, 영문 섹션명, 한글 섹션명, 설명 순서로 구성합니다(<span class="disp" style="font-size:16px">01 CHANNEL ANALYSIS</span> · <span class="disp" style="font-size:16px">02 NEXT ACTIONS</span>). 간지 다음 슬라이드부터 상단바의 현재 섹션이 굵게 표시됩니다.</p>
+      </article>
+      <article class="upd">
+        <h3>표지와 마무리</h3>
+        <p>표지에는 대회명을 Bebas Neue 64pt로 두고, 그 아래에 <span class="disp" style="font-size:16px">CHANNEL REPORT</span>와 기간을 적습니다. 마무리 슬라이드에는 <span class="disp" style="font-size:16px">E.O.D</span>(End of Document)와 대회 · 기간을 적습니다.</p>
+      </article>
+      <article class="upd">
+        <h3>개선 제안</h3>
+        <p>제안마다 <span class="disp" style="font-size:16px">NEXT ACTION 01</span> 같은 번호 라벨을 붙이고, 핵심 수치는 Bebas Neue로 씁니다. 번호 옆에는 채널명만 둡니다. 본문은 흰 카드(부족한 점)와 옅은 파란 카드(제안) 두 칸입니다.</p>
+      </article>
+      <article class="upd">
+        <h3>콘텐츠 비교</h3>
+        <p>콘텐츠 유형마다 두 채널의 막대 두 줄과 오른쪽 "N배" 한 칸만 둡니다. 막대 길이는 유형마다 값이 큰 채널을 기준으로 하고, 앞선 채널만 진한 색으로 칠합니다.</p>
+      </article>
+      <article class="upd">
+        <h3>SOOP · Twitch</h3>
+        <p>대표 수치 하나와 지표 표 하나로 구성합니다. 표는 이전 · 이번 · 증감 세 열입니다.</p>
+      </article>
+      <article class="upd">
+        <h3>AMA 비교</h3>
+        <p>AMA(분당 평균 시청자 수)를 채널마다 이번 대회 막대 하나와 수치 한 줄로, 큰 순서대로 놓습니다. 이번 기록이 없는 채널은 증감을 생략하고, AMA 정의는 각주에 적습니다.</p>
+      </article>
+      <article class="upd">
+        <h3>채널 개요 · 채널 현황 표</h3>
+        <p>채널 개요에는 이번 대회 값이 있는 지표만 넣어서 '-'로 비는 행이 없습니다. 채널 현황은 수치 5열을 같은 폭으로 맞춥니다.</p>
+      </article>
+      <article class="upd">
+        <h3>리드 문장 한 줄</h3>
+        <p>리드 문장은 11pt이고, 넓은 슬라이드에서는 카드와 같은 전체 폭(640pt)을 씁니다. 한 줄을 조금 넘으면 10.5pt로 줄여 한 줄에 맞춥니다.</p>
+      </article>
+      <article class="upd">
+        <h3>어절 줄바꿈</h3>
+        <p>한글은 어절 단위로 줄을 바꿉니다. 마지막 줄에 한두 글자만 남으면 상자 폭을 조정해 다시 나눕니다.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-pages">
+    <div class="sec-head">
+      <h2 id="h-pages">생성되는 페이지</h2>
+      <p><b>2026 WORLDS</b> 데이터로 만든 최신 샘플입니다(비교: 2026 MSI). 팔로워 추이는 1월부터 누적한 기록에 LCK CUP · FST(First Stand) · 정규 시즌 · MSI · Worlds 기간을 표시합니다. 썸네일을 누르면 크게 볼 수 있고, ← → 키로 넘길 수 있습니다.</p>
+    </div>
+    <div class="gal-bar">
+      <div class="seg" role="group" aria-label="샘플 테마">
+        <button type="button" id="th-light" data-set="light" aria-pressed="true">라이트</button>
+        <button type="button" id="th-dark" data-set="dark" aria-pressed="false">다크</button>
+      </div>
+      <span class="seg-label" id="th-label">LIGHT 테마 샘플 · CONFIG THEME = LIGHT (기본)</span>
+    </div>
+    <div id="gallery" class="sec"></div>
+    <p class="note">공개용 페이지라 샘플 이미지의 실제 수치는 흐리게 가렸습니다. 샘플 이미지는 미리보기용이라 실제 Google Slides와 줄바꿈 위치가 조금 다를 수 있습니다. 테마 버튼은 이 페이지의 색도 함께 바꿉니다.</p>
+  </section>
+
+  <section class="sec" aria-labelledby="h-rules">
+    <div class="sec-head">
+      <h2 id="h-rules">리포트 규칙</h2>
+      <p>리포트마다 기준이 달라지지 않도록 정한 규칙입니다. 숫자는 시스템이 계산하고, 담당자는 해석과 제안을 씁니다.</p>
+    </div>
+    <div class="ds">
+      <div class="panel">
+        <h3>구성과 수치</h3>
+        <ul class="rules">
+          <li><b>수치 출처</b><span>KPI, TOP 3, 차트, 증감률은 원본 데이터에서 자동 계산합니다. 사람이 숫자를 옮겨 적지 않고, 담당자는 틀린 값이나 원본에 없는 값만 고칩니다.</span></li>
+          <li><b>비교 기준</b><span>모든 증감은 CONFIG에 적은 비교 대회 대비입니다. 비교값이 없으면 "이전 기록 없음"으로 표시합니다.</span></li>
+          <li><b>슬라이드당 하나</b><span>표 하나 또는 차트 하나를 둡니다. 같은 수치를 카드와 차트에 두 번 싣지 않습니다.</span></li>
+          <li><b>데이터가 없을 때</b><span>원본에 값이 없는 채널이나 지표의 슬라이드는 자동으로 빠집니다. 빈 칸을 추정값으로 채우지 않습니다.</span></li>
+          <li><b>슬라이드 순서</b><span>표지 → 핵심 요약 → 채널 현황 · 추이 → 채널별 분석 → 채널 비교 → 개선 제안 → 마무리 순서입니다. 섹션마다 간지가 들어갑니다.</span></li>
+          <li><b>색 사용</b><span>색은 방향에만 씁니다. 증가한 수치는 빨강, 감소한 수치는 파랑, 방향 없는 수치는 네이비 Bold입니다.</span></li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3>문구</h3>
+        <ul class="rules">
+          <li><b>문장 순서</b><span>비교 대상, 지표, 수치, 증가 또는 감소 순서로 씁니다. 원인이나 해석은 다음 문장에 씁니다.</span></li>
+          <li><b>증감 표현</b><span>증가와 감소는 '증가했습니다', '감소했습니다'로 짝을 맞춰 씁니다. 수치 바로 뒤에 오는 이 단어에 따라 수치 색이 정해집니다.</span></li>
+          <li><b>문체</b><span>꾸밈말, 번역투, 줄표를 쓰지 않고 '입니다', '했습니다'로 끝냅니다.</span></li>
+          <li><b>글자 수 제한</b><span>채널 총평 110자, LIVE · 콘텐츠 인사이트 150자, 개선 포인트의 부족한 점 · 근거 220자와 제안 260자입니다. 넘으면 허브 HOME에 표시됩니다.</span></li>
+          <li><b>개선 포인트</b><span>부족한 점을 먼저 쓰고 수치 근거를 잇습니다. 제안은 실행 항목마다 줄을 바꿔 3개까지 쓰고, '예시:'로 시작하는 줄은 예시 칸에 들어갑니다.</span></li>
+        </ul>
+        <span class="sub-h">예시 · 채널 총평</span>
+        <div class="ex">
+          <p>2026 MSI 대비 LIVE 조회수 <b class="dn">30%</b>, 평균 시청자 <b class="dn">25%</b> 감소했습니다. 4강 최고 동시시청자 <b>123,456명</b>은 MSI 최고치 대비 <b class="upc">4.5%</b> 증가했습니다.</p>
+          <p>2025 LCK CUP 대비 뷰어십은 <b class="upc">300%</b>, 팔로워 성장률은 <b class="upc">500%</b> 증가해 공식 중계 채널 중 증가 폭이 가장 큽니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-ds">
+    <div class="sec-head">
+      <h2 id="h-ds">디자인 시스템</h2>
+      <p>LCK 중계 그래픽의 파랑을 기준으로 합니다. 본문 슬라이드 맨 위에 네이비 상단바를 두고, 제목 · 수치 · 간지는 Riot Games · LCK 공식 발표 자료 형식에 맞춰 Bebas Neue로 씁니다. 바탕과 카드에는 색을 거의 쓰지 않고, 표지 · 간지의 그라데이션 패널과 차트에만 색을 씁니다. LIGHT와 DARK는 색 이름이 같고 값만 다릅니다.</p>
+    </div>
+    <div class="ds">
+      <div class="panel">
+        <h3>색</h3>
+        <span class="sub-h">LIGHT · 기본</span>
+        <div class="swatches">
+          <div class="sw"><i style="background:#F4F5F7"></i>페이지<span class="mono">#F4F5F7</span></div>
+          <div class="sw"><i style="background:#FFFFFF"></i>카드<span class="mono">#FFFFFF</span></div>
+          <div class="sw"><i style="background:#BCD7F7"></i>차트 막대<span class="mono">#BCD7F7</span></div>
+          <div class="sw"><i style="background:#000E29"></i>1차 텍스트 · 상단바<span class="mono">#000E29</span></div>
+          <div class="sw"><i style="background:#46526B"></i>2차 텍스트<span class="mono">#46526B</span></div>
+          <div class="sw"><i style="background:#56617A"></i>메타<span class="mono">#56617A</span></div>
+          <div class="sw"><i style="background:#C8102E"></i>증가 수치<span class="mono">#C8102E</span></div>
+          <div class="sw"><i style="background:#2929FD"></i>감소 수치 · Tech Blue<span class="mono">#2929FD</span></div>
+          <div class="sw"><i style="background:#000E29 url('img/hero.jpg') 70% center / cover"></i>패널<span class="mono">BG_PANEL</span></div>
+          <div class="sw"><i style="background:#62C46F"></i>CHZZK<span class="mono">#62C46F</span></div>
+          <div class="sw"><i style="background:#EC133E"></i>YouTube<span class="mono">#EC133E</span></div>
+          <div class="sw"><i style="background:#2F6FEB"></i>SOOP<span class="mono">#2F6FEB</span></div>
+          <div class="sw"><i style="background:#9146FF"></i>Twitch<span class="mono">#9146FF</span></div>
+        </div>
+        <span class="sub-h">DARK</span>
+        <div class="swatches">
+          <div class="sw"><i style="background:#0B0D14"></i>페이지<span class="mono">#0B0D14</span></div>
+          <div class="sw"><i style="background:#11141C"></i>카드<span class="mono">#11141C</span></div>
+          <div class="sw"><i style="background:#2B303C"></i>차트 막대<span class="mono">#2B303C</span></div>
+          <div class="sw"><i style="background:#EEF0F5"></i>1차 텍스트<span class="mono">#EEF0F5</span></div>
+          <div class="sw"><i style="background:#A3A9B8"></i>2차 텍스트<span class="mono">#A3A9B8</span></div>
+          <div class="sw"><i style="background:#7A8296"></i>메타<span class="mono">#7A8296</span></div>
+          <div class="sw"><i style="background:#FF6B7A"></i>증가 수치<span class="mono">#FF6B7A</span></div>
+          <div class="sw"><i style="background:#7C9BFF"></i>감소 수치<span class="mono">#7C9BFF</span></div>
+          <div class="sw"><i style="background:#62C46F"></i>CHZZK<span class="mono">#62C46F</span></div>
+          <div class="sw"><i style="background:#EC133E"></i>YouTube<span class="mono">#EC133E</span></div>
+          <div class="sw"><i style="background:#4F8BFF"></i>SOOP<span class="mono">#4F8BFF</span></div>
+          <div class="sw"><i style="background:#9146FF"></i>Twitch<span class="mono">#9146FF</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>타입 스케일 <span class="mono" style="font-size:11px;color:var(--text3);font-weight:400">pt · 720×405 슬라이드 기준 · 굵은 글자 = Bebas Neue</span></h3>
+        <div class="scale">
+          <div class="row"><span class="mono">8</span><span class="role">캡션 · 증감</span><span class="spec" style="font-size:11px;color:var(--text3)">대회 기간 업로드 기준 · <span class="up">▲ 120%</span> 2025 LCK CUP 대비</span></div>
+          <div class="row"><span class="mono">9</span><span class="role">라벨</span><span class="spec" style="font-size:12px;color:var(--text2)">최고 동시시청자</span></div>
+          <div class="row"><span class="mono">10</span><span class="role">본문 · 표</span><span class="spec" style="font-size:13.5px">LIVE 평균 시청자 (AMA)</span></div>
+          <div class="row"><span class="mono">11</span><span class="role">리드 문장</span><span class="spec" style="font-size:15px;color:var(--soft)">팔로워 성장률 <b style="color:var(--up)">500%</b> 증가</span></div>
+          <div class="row"><span class="mono">12</span><span class="role">목록 속 수치</span><span class="spec" style="font-size:16px;font-weight:600">1,234,567회</span></div>
+          <div class="row"><span class="mono">13</span><span class="role">소제목 · 배수</span><span class="spec" style="font-size:17.5px;font-weight:600">조회수 TOP 3 · 3.2배</span></div>
+          <div class="row"><span class="mono">18</span><span class="role">번호 라벨</span><span class="spec disp" style="font-size:22px">NEXT ACTION 01</span></div>
+          <div class="row"><span class="mono">20</span><span class="role">한글 제목 Bold</span><span class="spec" style="font-size:24px;font-weight:700">큰 경기 전 CHZZK 라이브 예고</span></div>
+          <div class="row"><span class="mono">28</span><span class="role">카드 수치</span><span class="spec disp" style="font-size:34px">123K</span></div>
+          <div class="row"><span class="mono">30</span><span class="role">영문 제목 + 한글 13 Bold</span><span class="spec"><span class="disp" style="font-size:36px">LIVE REVIEW</span> <span style="font-size:16px;font-weight:700">LIVE 성과</span></span></div>
+          <div class="row"><span class="mono">40</span><span class="role">대표 수치</span><span class="spec disp" style="font-size:48px">123,456</span></div>
+          <div class="row"><span class="mono">72 · 80</span><span class="role">간지 번호 · E.O.D</span><span class="spec disp" style="font-size:56px">01 · E.O.D</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <h3>채널 표식</h3>
+        <div class="symbols">
+          <div class="sym"><img src="logo/chzzk.png" alt="">CHZZK<br>CHZZK Global</div>
+          <div class="sym"><img src="logo/youtube.png" alt="">YouTube<br>YouTube Global</div>
+          <div class="sym"><img src="logo/soop.png" alt="">SOOP</div>
+          <div class="sym"><img src="logo/twitch.png" alt="">Twitch</div>
+        </div>
+        <p class="note">채널명 앞에는 여백 없이 자른 플랫폼 로고가 붙습니다. CHZZK는 정사각 앱 아이콘이고, 어두운 바탕에서도 윤곽이 보이도록 가장자리에 옅은 테두리가 있습니다. SOOP은 공식 워드마크에서 ∞ 마크만 씁니다. 로고는 두 테마 공용이고, 로고가 없으면 채널 색 사각형이 대신 들어갑니다.</p>
+      </div>
+      <div class="panel">
+        <h3>디자인 규칙</h3>
+        <ul class="rules">
+          <li><b>그라데이션 패널</b><span>LIGHT 테마 표지 · 간지 · 마무리의 왼쪽 384pt 영역입니다. 빛줄기는 오른쪽 위로 지나가고, 글자는 왼쪽 아래 네이비 부분에 둡니다. 이미지를 불러오지 못하면 네이비 단색으로 대신합니다.</span></li>
+          <li><b>강조</b><span>리드 문장 속 수치와 표의 열 최댓값은 Bold로 쓰고, 차트에서는 강조할 막대 하나만 채널 색으로 칠합니다. 증감 색은 리포트 규칙을 따릅니다.</span></li>
+          <li><b>명암비</b><span>LIGHT 기준 본문 7:1, 캡션 5.2:1, 증가 빨강 4.9:1, 감소 파랑 6.2:1 이상입니다(가장 진한 강조 박스 위). 같은 이유로 SOOP 파랑은 한 단계 진하게 씁니다.</span></li>
+          <li><b>슬라이드 구조</b><span>제목은 영문 대문자에 한글 부제를 붙이고, 간지는 큰 번호와 영문 · 한글 섹션명으로 구성합니다. 상단바에 현재 섹션을 표시하고, 마지막 슬라이드는 E.O.D입니다.</span></li>
+          <li><b>카드 구조</b><span>위에서부터 라벨 9pt, 수치 Bebas Neue 28pt(한글이 섞이면 Noto Sans KR 22pt), 보조 설명 8pt, 증감 8pt 순서로 놓습니다.</span></li>
+          <li><b>작성사 로고</b><span>리포트를 만든 진저테일의 가로형 원안(#FF6A00)을 두 테마 모두 그대로 씁니다. 표지와 마무리의 오른쪽 아래에만 둡니다.</span></li>
+          <li><b>글꼴</b><span>본문 · 표 Noto Sans KR 400 · 600 · 700(제목 속 한글은 700), 날짜와 페이지 번호 Martian Mono, 영문 제목 · 카드 수치 · 간지 · 표지 · E.O.D는 Bebas Neue. 셋 다 Google Fonts라 Slides에서 그대로 보입니다. Bebas Neue는 한글이 없어 한글 문자열에는 쓰지 않습니다.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section class="sec" aria-labelledby="h-hub">
+    <div class="sec-head">
+      <h2 id="h-hub">허브 구성</h2>
+      <p>LCK_Report_Hub 한 파일 안의 탭입니다. 담당자 탭은 보호가 걸려 본인과 관리자만 편집할 수 있습니다.</p>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>탭</th><th>누가</th><th>내용</th></tr></thead>
+        <tbody>
+          <tr><td><span class="mono">OVERVIEW</span></td><td class="who">모두 (읽기)</td><td class="what">누적 기록으로 그린 채널별 추이 대시보드</td></tr>
+          <tr><td><span class="mono">HOME</span></td><td class="who">종합</td><td class="what">탭별 작성 진행률, 누락 · 글자 수 초과, 생성된 리포트 링크</td></tr>
+          <tr><td><span class="mono">CONFIG</span></td><td class="who">종합</td><td class="what">대회명 · 기간 · LEAGUE · 비교 대회 · 테마(LIGHT / DARK) · 그라데이션 이미지 · 로고 링크 · 담당자 이메일</td></tr>
+          <tr><td><span class="mono">IN_SUMMARY</span></td><td class="who">종합</td><td class="what">핵심 메시지 3개, 팔로워 · AMA · 비교 슬라이드 코멘트</td></tr>
+          <tr><td><span class="mono">IN_CHZZK · IN_YOUTUBE</span></td><td class="who">채널 담당자</td><td class="what">자동 값 확인 · 수정, 채널 총평, LIVE · 콘텐츠 인사이트, 개선 포인트</td></tr>
+          <tr><td><span class="mono">IN_CHZZK_GLOBAL · IN_YOUTUBE_GLOBAL</span></td><td class="who">채널 담당자</td><td class="what">위와 같음 (글로벌 채널)</td></tr>
+          <tr><td><span class="mono">IN_SOOP · IN_TWITCH</span></td><td class="who">채널 담당자</td><td class="what">원본에 없어 직접 입력하는 지표(최고 동시시청자, 평균 시청자, 수익 등)와 코멘트</td></tr>
+          <tr><td><span class="mono">MONTHLY</span></td><td class="who">자동</td><td class="what">2026년부터 월별로 쌓은 기록입니다. 원본에 값이 없어도 기존 기록은 지워지지 않습니다</td></tr>
+          <tr><td><span class="mono">ARCHIVE</span></td><td class="who">자동</td><td class="what">대회별 기록입니다. 원본에 비교 대회 데이터가 없으면 여기서 가져옵니다</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    <img class="by" src="logo/gingertale.png" alt="Ginger Tale">
+    <span>LCK 채널 리포트 시스템 · 샘플 데이터 2026 WORLDS (수치 가림)</span>
+    <span>플랫폼 로고는 각 사의 공식 로고를 바탕으로 쓰고, 작성사 로고는 진저테일 브랜드 가이드의 원안을 그대로 씁니다.</span>
+  </footer>
+</div>
+
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-labelledby="lb-title" hidden>
+  <div class="lb-top"><span id="lb-title"></span><button class="btn" id="lb-close" type="button">닫기</button></div>
+  <div class="lb-stage"><img id="lb-img" alt=""></div>
+  <div class="lb-nav"><button class="btn" id="lb-prev" type="button">← 이전</button><button class="btn" id="lb-next" type="button">다음 →</button></div>
+</div>
+
+<script>
+(function () {
+  var pages = ['표지', '핵심 요약', '채널 현황', '팔로워 추이', '월별 추이', '간지 · 01 Channel Analysis',
+    'CHZZK 채널 개요', 'CHZZK LIVE 성과', 'CHZZK 콘텐츠 성과', 'YouTube 채널 개요', 'YouTube LIVE 성과', 'YouTube 콘텐츠 성과',
+    'CHZZK Global 채널 개요', 'CHZZK Global LIVE 성과', 'CHZZK Global 콘텐츠 성과',
+    'YouTube Global 채널 개요', 'YouTube Global 콘텐츠 성과', 'SOOP LIVE 요약',
+    'AMA 비교', 'CHZZK vs YouTube', 'CHZZK Global vs YouTube Global',
+    '간지 · 02 Next Actions', 'Next Action 01', 'Next Action 02', 'Next Action 03', 'Next Action 04',
+    'Next Action 05', 'Next Action 06', 'Next Action 07', '마무리 · E.O.D'];
+  var groups = [
+    { name: '요약', from: 1, to: 5 },
+    { name: '채널 분석', from: 6, to: 18 },
+    { name: '채널 비교', from: 19, to: 21 },
+    { name: '개선 제안', from: 22, to: 29 },
+    { name: '마무리', from: 30, to: 30 }
+  ];
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  // 테마: 페이지 루트의 data-theme(뷰어 설정 또는 아래 버튼) → 없으면 OS 설정(기본 LIGHT). 샘플 이미지도 같은 테마로
+  // 처음 열면 항상 LIGHT. 다크는 아래 테마 버튼으로만 바꿈
+  var root = document.documentElement, mode = 'light';
+  root.setAttribute('data-theme', mode);
+  function theme() { return mode; }
+  function src(kind, i) { return 'img/' + (theme() === 'light' ? 'light/' : '') + kind + pad(i) + '.jpg'; }
+
+  var gal = document.getElementById('gallery');
+  groups.forEach(function (g) {
+    var box = document.createElement('div'); box.className = 'group';
+    var h = document.createElement('h3');
+    h.innerHTML = g.name + ' <span class="mono">' + pad(g.from) + (g.to > g.from ? '–' + pad(g.to) : '') + '</span>';
+    var grid = document.createElement('div'); grid.className = 'grid';
+    for (var i = g.from; i <= g.to; i++) {
+      var b = document.createElement('button'); b.type = 'button'; b.className = 'thumb'; b.dataset.i = i;
+      b.setAttribute('aria-label', pad(i) + ' ' + pages[i - 1] + ' 크게 보기');
+      b.innerHTML = '<img alt="" width="720" height="405"' + (i > 8 ? ' loading="lazy"' : '') + '>' +
+        '<span class="cap"><span class="mono">' + pad(i) + '</span><span>' + pages[i - 1] + '</span></span>';
+      grid.appendChild(b);
+    }
+    box.appendChild(h); box.appendChild(grid); gal.appendChild(box);
+  });
+
+  var btns = document.querySelectorAll('.seg button'), label = document.getElementById('th-label');
+  var lb = document.getElementById('lb'), img = document.getElementById('lb-img'), title = document.getElementById('lb-title');
+  function sync() {
+    var t = theme();
+    Array.prototype.forEach.call(btns, function (b) { b.setAttribute('aria-pressed', String(b.dataset.set === t)); });
+    label.textContent = t === 'light' ? 'LIGHT 테마 샘플 · CONFIG THEME = LIGHT (기본)' : 'DARK 테마 샘플 · CONFIG THEME = DARK';
+    Array.prototype.forEach.call(gal.querySelectorAll('.thumb'), function (b) { b.querySelector('img').src = src('t', +b.dataset.i); });
+    if (!lb.hidden) img.src = src('p', cur);
+  }
+  Array.prototype.forEach.call(btns, function (b) {
+    b.addEventListener('click', function () { mode = b.dataset.set; root.setAttribute('data-theme', mode); sync(); });
+  });
+  // 뷰어가 나중에 data-theme을 바꿔도 버튼으로 고른 테마를 유지
+  if (window.MutationObserver) new MutationObserver(function () { if (root.getAttribute('data-theme') !== mode) root.setAttribute('data-theme', mode); }).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+
+  var cur = 1, opener = null;
+  function show(i) {
+    cur = (i - 1 + pages.length) % pages.length + 1;
+    img.src = src('p', cur); img.alt = pages[cur - 1];
+    title.innerHTML = '<span class="mono">' + pad(cur) + ' / ' + pages.length + '</span>' + pages[cur - 1];
+  }
+  function open(i, from) { opener = from; show(i); lb.hidden = false; document.getElementById('lb-close').focus(); }
+  function close() { lb.hidden = true; if (opener) opener.focus(); }
+  gal.addEventListener('click', function (e) { var b = e.target.closest('.thumb'); if (b) open(+b.dataset.i, b); });
+  document.getElementById('lb-close').addEventListener('click', close);
+  document.getElementById('lb-prev').addEventListener('click', function () { show(cur - 1); });
+  document.getElementById('lb-next').addEventListener('click', function () { show(cur + 1); });
+  lb.addEventListener('click', function (e) { if (e.target === lb || e.target.classList.contains('lb-stage')) close(); });
+  document.addEventListener('keydown', function (e) {
+    if (lb.hidden) return;
+    if (e.key === 'Escape') close();
+    else if (e.key === 'ArrowLeft') show(cur - 1);
+    else if (e.key === 'ArrowRight') show(cur + 1);
+  });
+  sync();
+})();
+</script>
+
+</body></html>
