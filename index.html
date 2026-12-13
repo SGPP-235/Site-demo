@@ -29,7 +29,9 @@
 @media (max-width: 860px) { .ft-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 720px) {
   .ft-table .ft-mid { display: none; }
-  .ft-table td, .ft-table th { padding: 10px 8px; font-size: 13px; }
+  .ft-table { min-width: 0; }
+  .ft-table td, .ft-table th { padding: 9px 5px; font-size: 12px; }
+  .ft-table td .ft-dot { margin-right: 5px; }
   .ft-spark { width: 64px; }
   .ft-end { font-size: 17px; }
 }
